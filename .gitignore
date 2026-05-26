@@ -1,0 +1,28 @@
+# Whitelist approach — ignore everything, allow specific types
+
+*
+!*/
+
+# Re-ignore unwanted directories
+.idea/
+__pycache__/
+.venv/
+venv/
+env/
+.claude/
+
+# Allow specific file types
+!.gitignore
+!*.py
+!*.md
+!*.json
+!*.txt
+!*.toml
+!*.skill
+
+# Always ignore these
+*.zip
+*.blend
+*.blend1
+*.bak
+build_info.json
