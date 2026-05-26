@@ -16,6 +16,7 @@ from .infos import (
     TEXTURE_BASED_ANIMATIC_OT_ToggleDebug,
     TEXTURE_BASED_ANIMATIC_OT_ToggleConsole,
     TEXTURE_BASED_ANIMATIC_OT_ClearConsole,
+    TEXTUREBASEDANIMATIC_OT_ToggleVseSyncher,
 )
 
 classes = [
@@ -25,6 +26,7 @@ classes = [
     TEXTURE_BASED_ANIMATIC_OT_ToggleDebug,
     TEXTURE_BASED_ANIMATIC_OT_ToggleConsole,
     TEXTURE_BASED_ANIMATIC_OT_ClearConsole,
+    TEXTUREBASEDANIMATIC_OT_ToggleVseSyncher,
     TEXTURE_BASED_ANIMATIC_PT_Infos,
     TEXTURE_BASED_ANIMATIC_PT_Main,
 ]
@@ -36,9 +38,14 @@ def register():
     bpy.types.Scene.texture_based_animatic = bpy.props.PointerProperty(
         type=TEXTURE_BASED_ANIMATICProperties
     )
+    from . import module_manager
+    module_manager.load_all()
 
 
 def unregister():
+    from . import module_manager
+    module_manager.unload_all()
+
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
     del bpy.types.Scene.texture_based_animatic

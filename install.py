@@ -39,23 +39,39 @@ def write_build_info():
     print(f"Build timestamp: {timestamp}")
 
 
+MCP_HOST = "localhost"
+MCP_PORT = 9876
+
+
 def reload_in_blender():
-    code = (
-        "import bpy, sys\n"
-        f"addon = '{ADDON_NAME}'\n"
-        "bpy.ops.preferences.addon_disable(module=addon)\n"
-        "dead = [k for k in sys.modules if k == addon or k.startswith(addon + '.')]\n"
-        "[sys.modules.pop(k) for k in dead]\n"
-        "bpy.ops.preferences.addon_enable(module=addon)\n"
-        "print('Addon reloaded:', addon)\n"
-    )
-    msg = json.dumps({"type": "execute_python", "code": code}) + "\n"
+    code = f"""
+import sys, bpy
+addon = "{ADDON_NAME}"
+bpy.ops.preferences.addon_disable(module=addon)
+mods = [k for k in sys.modules if k == addon or k.startswith(addon + ".")]
+for m in mods: del sys.modules[m]
+bpy.ops.preferences.addon_enable(module=addon)
+result = {{"status": "reloaded"}}
+"""
+    request = json.dumps({"type": "execute", "code": code, "strict_json": False}) + "\0"
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.settimeout(3)
-            s.connect(("localhost", 9876))
-            s.sendall(msg.encode())
-        print("Reload signal sent to Blender via MCP (port 9876)")
+        with socket.socket() as s:
+            s.settimeout(10.0)
+            s.connect((MCP_HOST, MCP_PORT))
+            s.sendall(request.encode("utf-8"))
+            buf = bytearray()
+            while True:
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                buf.extend(chunk)
+                if b"\0" in buf:
+                    break
+        response = json.loads(buf.split(b"\0")[0].decode())
+        if response.get("status") == "error":
+            print(f"MCP error: {response.get('message', 'unknown')}")
+        else:
+            print(f"Addon reloaded in Blender")
     except Exception as e:
         print(f"MCP reload skipped (Blender not running?): {e}")
 

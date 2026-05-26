@@ -67,3 +67,14 @@ class TEXTURE_BASED_ANIMATIC_OT_ClearConsole(bpy.types.Operator):
     def execute(self, context):
         os.system('cls' if os.name == 'nt' else 'clear')
         return {'FINISHED'}
+
+
+class TEXTUREBASEDANIMATIC_OT_ToggleVseSyncher(bpy.types.Operator):
+    bl_idname = "texturebasedanimatic.toggle_vse_syncher"
+    bl_label = "Toggle VSE Syncher"
+    bl_description = "Toggle the VSE Syncher module on/off"
+
+    def execute(self, context):
+        from . import module_manager
+        module_manager.toggle("vse_syncher")
+        return {'FINISHED'}
