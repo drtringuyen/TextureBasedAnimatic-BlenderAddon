@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "texture_based_animatic"
+version = "0.0.1"
+name = "Texture Based Animatic"
+description = "Create animatic sequences using texture-based previews in Blender"
+type = "add-on"
+authors = [
+    { name = "" }
+]
+blender_version_min = "4.0.0"
+tags = ["Animation"]
